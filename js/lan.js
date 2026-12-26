@@ -1,0 +1,75 @@
+'use strict';
+/* Chương Hồ Thiêng: Lancelot, hiệp sĩ chết đuối; Người Lái Đò; Nàng Hồ */
+{
+  const { rnd: R, clamp, lerp, ss } = G, H = G.hyp, P = G.player, PI = Math.PI, F = GM.foe, X = G.ho, { M, hit, slam, fx, wave } = F, SA = (n, e, a, r) => SND.at(n, e.x, e.z, a, r), aim = (e, t = P) => Math.atan2(t.x - e.x, t.z - e.z), NUOC = [.3, .72, 1], HX = 0x6fd0ff;
+  const { put, horn, both, spike, cloth, fur, BONE, IRON } = G.mini.kit;
+
+  /* ==================== chiêu nước ==================== */
+  /* lưỡi nước bay sát mặt hồ */
+  const luoi = (e, a, m = .85, sp = 16) => { wave(e, a, sp, m, HX); SA('nuocc', e, 0, 50); FX.burst(e.x + Math.sin(a), e.y + .5, e.z + Math.cos(a), 14, 4, [NUOC, [.85, .95, 1]], { add: 0, s: .08, L: .6, up: 2, a: .8 }); };
+  /* cột nước: vòng báo trước rồi phụt lên dưới chân */
+  const cot = (e, x, z, r = 1.9, T = .85, m = .95) => { FX.ring(x, z, r, T, HX); GM.after(T, () => { if (e.death || GM.state === 'title') return; X.cot(x, z, r * .72, 6.2); GM.shake = Math.max(GM.shake, .35); if (F.was((a, b) => H(a - x, b - z) < r + .3)) GM.hurt(e.dmg * m, { x, z, d: e.d, e }, { un: 1, kb: 3 }); for (const k of GM.K) if (!k.death && H(k.x - x, k.z - z) < r) GM.hurtKnight(k, e.dmg * m); }); };
+  const dan = (e, t, n, R0 = 6.5, m) => { cot(e, t.x + (t.vx || 0) * .4, t.z + (t.vz || 0) * .4, 1.9, .85, m); for (let i = 0; i < n; i++) { const a = R(6.283), d = R(2.8, R0), x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d; GM.after(.14 + i * .16, () => { if (!e.death) cot(e, x, z, R(1.4, 1.9), .85, m); }); } };
+  Object.assign(M, {
+    /* Lancelot */
+    l1: { T: 2.55, an: [1, 2, 3], r: [0, 3.6], h: [hit(.54, 2.9, 1.05, .85), hit(.98, 3, 1.1, .85), hit(1.78, 3.4, .7, 1.35, { a: e => luoi(e, e.yaw, .7, 17) })], lg: [.3, 1.74, 4.8] },
+    l1b: { T: 1.4, an: 8, r: [0, 4], h: [hit(.74, 3.5, 3.2, .85)] },
+    l2: { T: 1.75, an: [1, 2], r: [4, 18], h: [fx(.64, e => luoi(e, e.yaw)), fx(1.08, e => { const a = aim(e); for (const q of e.ph > 1 ? [-.26, .26, 0] : e.ph ? [-.16, .16] : [0]) luoi(e, a + q); })] },
+    l3: { T: 2, an: 7, r: [3, 26], far: 1, h: [fx(.85, (e, t) => dan(e, t, 3 + e.ph * 2))] },
+    l4: { T: 2.3, an: 5, r: [0, 15], h: [{ t: 1.12, red: 1, f: e => { X.trieu(e.x, e.z, { e }); GM.shake = Math.max(GM.shake, .7); if (F.was((a, b) => H(a - e.x, b - e.z) < 2.6)) GM.hurt(e.dmg * 1.1, e, { un: 1, kb: 5 }); if (e.ph > 1) GM.after(.85, () => { if (!e.death && !(e.stun > 0) && !e.fin) X.trieu(e.x, e.z, { e, v: 10.5 }); }); } }] },
+    l5: { T: 1.1, an: 5, r: [4, 40], h: [fx(.55, e => X.lan(e))] },
+    l6: { T: 2.75, an: 7, r: [0, 9], chg: 1.7, cr: 6.4, h: [{ t: 1.7, red: 1, f: e => { F.nova(e, 6.4, 1.35, HX, [NUOC, [.85, .95, 1]]); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; X.cot(e.x + Math.sin(a) * 4.6, e.z + Math.cos(a) * 4.6, 1.1, 5); } X.trieu(e.x, e.z, { e, r0: 6.4, m: .8 }); } }] },
+    /* Người Lái Đò */
+    o1: { T: 1.7, an: 6, r: [4, 22], far: 1, h: [fx(.8, (e, t) => { for (const a of e.ph ? [-.55, -.18, .18, .55] : [-.36, 0, .36]) F.ball(e, t, 10, { a, home: 1.4, c: NUOC, m: .72 }); })] },
+    o2: { T: 2, an: 7, r: [0, 24], far: 1, h: [fx(.9, (e, t) => dan(e, t, 3 + e.ph * 3, 6, .85))] },
+    o3: { T: 2.2, an: [1, 2], r: [0, 4], h: [hit(.8, 3.9, 1.3, .9), hit(1.42, 3.9, 1.35, 1)], lg: [.5, 1.4, 2.8] },
+    o4: { T: 1.9, an: 5, r: [0, 7], h: [{ t: 1, red: 1, f: e => X.trieu(e.x, e.z, { e, R1: 13, v: 8.5, h: .95 }) }] }
+  });
+
+  /* ==================== hồ sơ ==================== */
+  GM.BO.lancelot = { n: 'Lancelot', kind: 'paladin', hp: 4300, dm: 28, sp: 3.4, r: .5, sc: 1.18, h: 2.26, xp: 150, snd: 'clang', ds: 'gruntd', po: 1.1, noKb: 1, ph: [.64, .32], hx: HX, lc: NUOC, mv: [['l1', 'a2', 'at', 'l2', 'ag', 'l1'], ['l1', 'l2', 'l3', 'l4', 'l5', 'at', 'ax'], ['l1', 'a5', 'l3', 'l4', 'l5', 'l2', 'l6']], cd: [[1.3, 2.3], [.8, 1.7], [.55, 1.35]] };
+  X.LAN = { deco: 'lancelot', col: [10.15, .3, .4], vr: 1, nuoc: 1 };
+  G.mini.D.do = { n: 'Người Lái Đò', kind: 'caster', hp: 1550, dm: 26, sp: 2.7, r: .55, sc: 1.4, h: 2.95, xp: 110, snd: 'caster', ds: 'dragond', po: 1.3, noKb: 1, tele: 1, far: 9, ph: [.5], add: ['imp', 'imp'], mv: [['o1', 'o2', 'o3', 'o1'], ['o1', 'o2', 'o4', 'o3', 'o2']], cd: [[1.5, 2.5], [1, 1.9]], tint: [.42, .66, .74], lc: NUOC, hx: HX, pt: 1 };
+  Object.assign(G.loi.MI, { do: [['cas', 1, .92, .7], ['noip', 1, .8]] }); G.loi.ID.lancelot = ['men', 1, .86, .7]; G.loi.TR = { lancelot: ['noih', 1, .86] };
+  G.loi.LOI.do = { gap: ['Đò của ta chở được một người.', 'Bước lên là quên hết. Ngươi muốn quên ai?', ['lam', 'Không. Ta muốn nhớ.'], 'Vậy thì đi bộ. Dưới đáy hồ.'], lai: 'Khách quen. Đò vẫn còn một chỗ.', nua: ['Nước lên rồi! Xuống đò đi!'], danh: ['Trả tiền đò đi!', 'Chìm rồi sẽ hết đau.', 'Ai lên đò cũng cảm ơn ta.'], guc: 'Đò… trôi mất rồi…' };
+
+  /* ==================== đồ đeo ==================== */
+  const RONG = [.02, .045, .02], RONG2 = [.045, .085, .04], VAI = [.012, .03, .05], VAI2 = [.05, .1, .14], SEN = [.75, .82, .95];
+  Object.assign(G.mini.MAKE, {
+    lancelot: {
+      16: g => { /* chùm lông mũ đã thành rong nước, rủ xuống sau gáy */ for (let i = 0; i < 13; i++) { const a = -1.15 + i * .19, s = Math.sin(a), c = Math.cos(a), l = .16 + (i * 5 % 4) * .07, w = .012 * Math.sin(i * 2.4); horn(g, [[s * .02, 1.885, .03], [s * .085, 1.872, .01 - c * .075], [s * .128, 1.79, .015 - c * .138], [s * .14 + w, 1.66, .01 - c * .158], [s * .15 - w, 1.56, .005 - c * .17], [s * .158 + w, 1.56 - l, -c * .185]], .03, RONG, RONG2, 5); } both(s => put(g, new THREE.SphereGeometry(.015, 8, 6), [.3, 1.3, 2.4], [.045 * s, 1.69, .172])); },
+      512: g => { both(s => { put(g, new THREE.SphereGeometry(.12, 10, 7, 0, 6.3, 0, 1.6), [.09, .13, .15], [.24 * s, 1.44, .01], [0, 0, -.5 * s], [1, .8, 1.05]); for (let i = 0; i < 3; i++) horn(g, [[.14 * s, 1.535, .05 - i * .05], [.25 * s, 1.52, .07 - i * .07], [.325 * s, 1.43, .07 - i * .07], [(.335 + i * .008) * s, 1.27 - i * .04, .06 - i * .06]], .024, RONG, RONG2, 5); }); /* dải rong vắt chéo ngực, một bông súng cài ở vai trái */ horn(g, [[.2, 1.5, .1], [.1, 1.38, .2], [-.05, 1.2, .23], [-.16, 1.02, .19], [-.2, .86, .15]], .026, RONG, RONG2, 6); for (let e = 0; e < 2; e++) for (let i = 0; i < 6; i++) { const a = i * 1.047 + e * .5, r = e ? .04 : .075; spike(g, [.2, 1.5, .12], [.2 + Math.cos(a) * r, 1.5 + Math.sin(a) * r, .17 + e * .03], .02, SEN, [1.2, 1.25, 1.4], 4); } },
+      1024: g => { put(g, new THREE.BoxGeometry(.012, .052, .82), [.12, .75, 1.7], [-.265, .84, .72]); },
+      cape: g => cloth(g, .78, 1.12, VAI, VAI2, [0, 0, 0], [0, PI, 0], .34, -.1, 10, 9)
+    },
+    do: {
+      16: g => { /* nón lá rộng vành, sũng nước */ const N1 = [.13, .1, .05], N2 = [.42, .35, .2]; put(g, new THREE.ConeGeometry(.5, .32, 18, 3, true), N1, [0, 2.0, .03], [.1, 0, .03], 1, N2); for (const [r, y] of [[.485, 1.853], [.33, 1.95], [.17, 2.055]]) put(g, new THREE.TorusGeometry(r, .009, 5, 22), N1, [0, y, .03 + (2 - y) * .1], [PI / 2 + .1, .03, 0]); both(s => horn(g, [[.17 * s, 1.88, .06], [.17 * s, 1.72, .12], [.06 * s, 1.55, .17]], .008, [.1, .02, .02], [.16, .03, .03], 4)); both(s => put(g, new THREE.SphereGeometry(.02, 8, 6), [.3, 1.4, 2.4], [.05 * s, 1.72, .2])); },
+      512: g => { /* lưới cá khoác vai, có phao và cá khô */ const LU = [.09, .085, .07]; for (let i = 0; i < 7; i++) { const a = -1.5 + i * .5; horn(g, [[Math.sin(a) * .17, 1.5, .02 + Math.cos(a) * .12], [Math.sin(a) * .31, 1.3, .02 + Math.cos(a) * .23], [Math.sin(a) * .34, 1.04 - (i % 2) * .08, .02 + Math.cos(a) * .27]], .012, LU, LU, 4); } for (const [r, y] of [[.27, 1.38], [.335, 1.22], [.35, 1.06]]) put(g, new THREE.TorusGeometry(r, .01, 4, 20, 3.4), LU, [0, y, .02], [PI / 2, 0, 1.45 - PI], [1, .82, 1]); for (const [x, y, z] of [[.24, 1.13, .2], [-.12, 1.08, .29], [-.3, 1.2, .1]]) put(g, new THREE.SphereGeometry(.036, 8, 6), [.32, .1, .05], [x, y, z]); for (const [x, y] of [[.08, 1.02], [-.22, .98]]) { put(g, new THREE.SphereGeometry(.05, 8, 6), [.2, .25, .28], [x, y, .27], [0, 0, 0], [.4, 1.7, .25]); spike(g, [x, y - .07, .27], [x, y - .15, .27], .03, [.2, .25, .28], [.3, .36, .4], 4); } },
+      1024: g => { /* đầu gậy là đèn bão, đuôi gậy là mái chèo */ horn(g, [[-.28, 1.9, .03], [-.28, 2.16, .06], [-.28, 2.24, .2], [-.28, 2.18, .3]], .022, [.1, .07, .04], [.16, .12, .07], 6); put(g, new THREE.CylinderGeometry(.07, .07, .16, 8), [.4, 1.25, 1.9], [-.28, 2.02, .3]); for (const y of [1.93, 2.11]) put(g, new THREE.CylinderGeometry(.095, .095, .025, 8), IRON, [-.28, y, .3]); for (let i = 0; i < 4; i++) { const a = i * 1.571 + .78; put(g, new THREE.CylinderGeometry(.008, .008, .18, 4), IRON, [-.28 + Math.sin(a) * .085, 2.02, .3 + Math.cos(a) * .085]); } put(g, new THREE.ConeGeometry(.07, .07, 8), IRON, [-.28, 2.155, .3]); put(g, new THREE.BoxGeometry(.03, .52, .2), [.2, .14, .08], [-.28, .3, .03]); }
+    }
+  });
+  G.mini.MAKE.nang = {
+    16: g => { /* vương miện nước đọng thành giọt, một bông súng ngay trán */ const N1 = [.35, .62, .9], N2 = [.85, 1.15, 1.45]; put(g, new THREE.TorusGeometry(.108, .007, 6, 26), N1, [0, 1.762, .035], [PI / 2 + .14, 0, 0], [1, 1.16, 1]); for (let i = 0; i < 9; i++) { const a = -1.75 + i * .4375, h = .055 + (4 - Math.abs(i - 4)) * .017, x = Math.sin(a) * .11, z = .035 + Math.cos(a) * .125, y = 1.762 - Math.cos(a) * .017; spike(g, [x, y, z], [x * 1.16, y + h, z + (z - .035) * .14], .011, N1, N2, 5); put(g, new THREE.SphereGeometry(.0085, 6, 5), N2, [x * 1.17, y + h + .008, z + (z - .035) * .15]); } for (let e = 0; e < 2; e++) for (let i = 0; i < 6; i++) { const a = i * 1.047 + e * .5, r = e ? .022 : .038; spike(g, [0, 1.752, .165], [Math.cos(a) * r, 1.752 + Math.sin(a) * r, .178 + e * .012], .01, [.8, .95, 1.3], [1.6, 1.7, 1.9], 4); } both(s => put(g, new THREE.SphereGeometry(.0105, 8, 6), [.5, 1.1, 1.8], [.034 * s, 1.68, .1175])); },
+    512: g => { /* áo choàng ngắn bằng sương, viền lông trắng, cài bằng một bông súng */ const V1 = [.06, .17, .28], V2 = [.13, .3, .44], q = new THREE.LatheGeometry([[.105, 1.5], [.17, 1.475], [.235, 1.42], [.285, 1.33], [.31, 1.22], [.325, 1.1], [.335, .99]].map(a => new THREE.Vector2(...a)), 30), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z), k = Math.max(0, 1.4 - y); p.setXYZ(i, x * (1 + Math.sin(a * 9) * .05 * k * 2.4), y - (y < 1 ? .035 * Math.cos(a * 9) : 0) + (y < 1.35 ? Math.max(0, Math.cos(a)) * (1.35 - y) * .28 : 0), z * .74 * (1 + Math.sin(a * 9) * .05 * k * 2.4) + .012); } q.computeVertexNormals(); put(g, q, V2, undefined, undefined, 1, V1); fur(g, [.5, .66, .8], 1.5, [.125, .105]); for (let e = 0; e < 2; e++) for (let i = 0; i < 6; i++) { const a = i * 1.047 + e * .5, r = e ? .026 : .046; spike(g, [0, 1.42, .205], [Math.cos(a) * r, 1.42 + Math.sin(a) * r, .222 + e * .014], .013, SEN, [1, 1.1, 1.3], 4); } }
+  };
+  G.mini.DC.push('lancelot', 'nang');
+
+  /* giọt nước nhỏ xuống từ mọi kẻ dưới hồ trồi lên */
+  let ti = 0; X.uotat = dt => {
+    if (G.camp.ch !== 6 || (ti -= dt) > 0) return; ti = .07; const L = GM.D; if (!L.length) return; const e = L[Math.random() * L.length | 0]; if (e.death || e.off || e.k === 'dragon' || H(e.x - P.x, e.z - P.z) > 24) return; const a = R(6.283), r = e.r * .8; FX.p(e.x + Math.sin(a) * r, e.y + e.d.h * R(.35, .8), e.z + Math.cos(a) * r, 0, 0, 0, .5, .05, [.6, .8, .95], .8, 0, 9, 0, .05); if (e.nuoc) FX.p(e.x + Math.sin(a) * r, e.y + R(.1, 1.8), e.z + Math.cos(a) * r, 0, R(.3, 1), 0, R(.6, 1), .07, NUOC, .7, 1, 0, 0, .02);
+  };
+
+  /* ==================== Nàng Hồ: hiện lên từ mặt nước, đứng trên mặt hồ ==================== */
+  X.nang = (x, z, T = 2.6) => {
+    const n = G.camp.npc('nang', 'nang', x, z, { col: [10.17, .33, .47], sc: 1.04, nuoc: 1, deco: 'nang', seed: .31, fy: Y0 - 1.9 }), up = n.up; let t = 0; X.sang.x = x; X.sang.z = z; X.sang.k1 = 1; SND.play('nuocn', 0, 0, .35); X.rip(x, z, 1.5);
+    n.up = (e, dt) => { t += dt; if (e.lan) { /* chìm xuống lại */ e.fy = Math.max(Y0 - 2.2, e.fy - dt * 1.15); X.sang.k1 = 0; if (Math.random() < dt * 3) X.rip(e.x, e.z, .8); if (e.fy <= Y0 - 2.1) { GM.N = GM.N.filter(q => q !== e); return; } } else e.fy = lerp(Y0 - 1.9, Y0 + .04 + Math.sin(t * 1.3) * .02, ss(0, T, t)); up(e, dt); if (Math.random() < dt * (t < T ? 5 : 1.2)) X.rip(e.x + R(-.2, .2), e.z + R(-.2, .2), t < T ? 1 : .5); if (Math.random() < dt * 22) { const a = R(6.283), r = R(.15, .5); FX.p(e.x + Math.sin(a) * r, Math.max(Y0, e.y + R(.1, 1.7)), e.z + Math.cos(a) * r, 0, R(.2, .9), 0, R(.8, 1.6), .06, [.6, .9, 1], .8, 1, -.1, 0, .02); } FX.glow(e.x, Math.max(e.y, Y0 - .6) + 1.05, e.z, 2.7, .42, .76, 1, .2 * ss(0, T, t)); };
+    return n;
+  }; const Y0 = .32;
+  /* trận cuối: người bạn cũ hiện lên sau lưng hiệp sĩ, chém cho Quỷ Vương một nhát rồi tan */
+  X.traon = () => {
+    const b = GM.boss; if (!b || b.death) return; const a0 = aim(P, b), p = { x: P.x + Math.sin(a0 - 1.1) * 3.3, z: P.z + Math.cos(a0 - 1.1) * 3.3 }; if (!W.free(p.x, p.z, .5)) { p.x = P.x; p.z = P.z; } let t = 0, st = 0; const n = G.camp.npc('lancelot', 'paladin', p.x, p.z, { ...X.LAN, sc: 1.18, face: 0, yaw: a0 }); X.cot(p.x, p.z, 1.1, 4.4); SND.play('chuongh', 0, 0, .6); G.ui.toast('Lancelot', 'Lần này, ta không quay lưng nữa.', 3.6);
+    n.up = (e, dt) => { t += dt; const o = GM.boss; if (o && st < 2) e.yaw = aim(e, o); if (!st && t > .9 && o) { st = 1; e.t0 = t; e.x0 = e.x; e.z0 = e.z; SND.play('rush', 0, 0, .7); } if (st === 1) { const u = clamp((t - e.t0) / .5), d = o ? H(o.x - e.x0, o.z - e.z0) : 4, k = Math.max(0, d - 1.6 - (o ? o.r : .5)) / Math.max(.1, d); if (o) { e.x = lerp(e.x0, e.x0 + (o.x - e.x0) * k, ss(0, 1, u)); e.z = lerp(e.z0, e.z0 + (o.z - e.z0) * k, ss(0, 1, u)); } e.mv = 1 - u; e.phase += dt * 11; e.an = 3; e.at = lerp(.1, .5, u); e.aw = Math.min(1, e.aw + dt * 9); if (Math.random() < dt * 40) FX.p(e.x + R(-.3, .3), e.y + R(.1, 1.6), e.z + R(-.3, .3), 0, R(.2, 1), 0, .7, .09, NUOC, .8, 1, 0, 0, .02); if (u >= 1) { st = 2; if (o) { X.cot(o.x, o.z, 1.5, 6.6); SA('hithv', o, 0, 60); SA('nuocc', o, 0, 60); FX.slash(o.x, e.y + 1.3, o.z, e.yaw, 3.4, 0x9fe0ff, 1, .5); FX.ring(o.x, o.z, 6, .8, HX, 1); GM.shake = 1; GM.slow(.25, .5); GM.hurtFoe(o, Math.min(o.max * .08, o.hp - 2), e, {}); F.stagger(o); } } } if (st === 2) { e.at = Math.min(.95, e.at + dt * .5); if (t > e.t0 + 1.5) { st = 3; e.yaw = aim(e); } } if (st === 3) { e.an = 0; e.aw = Math.max(0, e.aw - dt * 4); for (let i = 0; i < 2; i++) FX.p(e.x + R(-.4, .4), e.y + R(0, 2), e.z + R(-.4, .4), 0, R(.6, 2.2), 0, R(.8, 1.6), .08, [.6, .88, 1], 1, 1, -.3); if (t > e.t0 + 2.2) { e.deco = 0; } if (t > e.t0 + 2.25) { e.fin = 1; e.sl = 2; e.death = Math.min(1, .4 + (t - e.t0 - 2.2) * .5); } if (t > e.t0 + 3.4) GM.N = GM.N.filter(q => q !== e); } e.y = W.ground(e.x, e.z); };
+  };
+  X.lamps = lamp => { if (X.sang.k > .03) lamp(X.sang, X.sang.x, Y0 + 1.9, X.sang.z, 9 * X.sang.k, .5, .82, 1, 5, 40); const b = GM.boss; if (b && b.id === 'lancelot' && !b.death) lamp(b, b.x, Math.max(b.y, 0) + 2.2, b.z, 14, .36, .74, 1, 5, 40); };
+  G.updaters.push(dt => X.uotat(dt));
+}

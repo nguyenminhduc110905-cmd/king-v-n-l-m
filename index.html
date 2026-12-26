@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>King of.....</title>
+<link rel="artifact-thumbnail" href="img/xem-truoc.jpg">
+<meta name="claude:search" content="King of..... (Vua Văn Lâm): game hành động 3D góc nhìn thứ nhất ở châu Âu trung cổ, chơi màn hình ngang trên điện thoại. Rút Excalibur khỏi đá, đỡ và né chính xác để phản kích, chặt đứt tay chân quỷ, kết liễu ngẫu nhiên, mưa vạn kiếm, linh hồn nhà vua khổng lồ trồi lên từ hồ vung thánh kiếm, Thổ thuật, kỵ sĩ trắng cưỡi bạch mã mọc cánh lao giáo, tám thanh kiếm ánh sáng bay quanh người, giáp hoàng kim, khoá mục tiêu, đọ kiếm với trùm. Sáu chương phim về thanh kiếm cứu được thế giới, đổi lại người thương sẽ quên ngươi mãi mãi. Lựa chọn Có hoặc Không, ba cái kết. Tiếng Việt và English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17130f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;600;700&family=Grenze:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<link rel="preload" as="image" href="img/bia-1504.webp" imagesrcset="img/bia-1504.webp 1504w, img/bia-2208.webp 2208w, img/bia-2944.webp 2944w" imagesizes="(orientation:portrait) 128vw, 59vw">
+</head>
+<body>
+<main id="game">
+  <script>
+  // chạy ngay khi trang vừa mở: điện thoại dựng dọc thì xoay khung game để luôn là màn hình ngang
+  function fitGame() {
+    const e = document.getElementById('game'), a = innerWidth, b = innerHeight, rot = matchMedia('(pointer: coarse)').matches && b > a, w = rot ? b : a, h = rot ? a : b, c = e.classList, s = e.style;
+    if (!w || !h) return { w, h, rot };
+    c.toggle('rot', rot); c.toggle('por', w < h); c.toggle('low', w >= h && h <= 500);
+    s.width = rot ? w + 'px' : ''; s.height = rot ? h + 'px' : '';
+    s.setProperty('--vw', w / 100 + 'px'); s.setProperty('--vh', h / 100 + 'px'); s.setProperty('--vmin', Math.min(w, h) / 100 + 'px');
+    return { w, h, rot };
+  }
+  fitGame(); addEventListener('resize', fitGame);
+  </script>
+  <canvas id="view" aria-label="Thế giới trong game"></canvas>
+  <div id="low" class="fxl"></div><div id="holy" class="fxl"></div><div id="pain"></div><div id="flash"></div>
+  <div id="nums" aria-hidden="true"></div><div id="bubbles" aria-hidden="true"></div>
+
+  <section id="hud" aria-label="Thông tin trận đấu">
+    <div id="stat"><div class="lv" id="xp" role="img" aria-label="Cấp và kinh nghiệm"><b id="lvl">1</b></div><div class="bars">
+      <div class="b hp" role="img" aria-label="Máu và giáp"><i id="hl"></i><i id="hp"></i><i id="ar"></i></div>
+      <div class="b mp" role="img" aria-label="Mana"><i id="mp"></i></div>
+      <div class="b rg" id="rb" role="img" aria-label="Nộ"><i id="rg"></i></div></div></div>
+    <div id="boss"><span id="bn"></span><div class="b"><i id="bh"></i></div><div class="po" id="bpw"><i id="bp"></i></div><p id="loi"></p></div>
+    <button type="button" id="bPause" class="rnd" data-i="dung" aria-label="Tạm dừng"></button>
+    <output id="fps" hidden></output>
+    <div id="mark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l8 9-8 9-8-9z" fill="#f2c14e" stroke="#17130f" stroke-width="2"/></svg><span id="mkt"></span></div>
+    <div id="aim" aria-hidden="true"><i></i></div>
+    <div id="threat" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="toast" role="status"><strong id="ta"></strong><span id="tb"></span></div>
+    <p id="tip" role="status"></p>
+    <div id="hd" role="status" aria-live="polite"><span id="hdI" aria-hidden="true"></span><div><strong id="hdT"></strong><p id="hdP"></p><div id="hdC" aria-hidden="true"></div></div><div id="hdS" aria-hidden="true"></div></div>
+    <button type="button" id="hdBo">Bỏ qua</button>
+    <button type="button" id="bDuel" aria-label="Đọ sức với trùm"></button>
+    <button type="button" id="use"><span id="ui"></span><small id="un"></small></button>
+    <div id="stick" aria-hidden="true"><i id="nub"></i></div>
+    <div id="act-pad">
+      <button type="button" id="bAtk" data-i="chem" aria-label="Chém. Chạm là đòn nhẹ, giữ là đòn mạnh"></button><button type="button" id="bBlock" data-i="do_" aria-label="Đỡ đòn bằng kiếm. Giữ để đỡ, bấm đúng lúc để phản kích"></button><button type="button" id="bDodge" data-i="ne" aria-label="Né đòn"></button>
+      <button type="button" id="s0" class="sk" aria-label="Kĩ năng 1"></button><button type="button" id="s1" class="sk" aria-label="Kĩ năng 2"></button><button type="button" id="s2" class="sk" aria-label="Kĩ năng 3"></button>
+      <button type="button" id="bLock" data-i="ngam" aria-label="Khoá mục tiêu"></button>
+      <button type="button" id="bRage" data-i="no" aria-label="Nộ: Thánh kỵ sĩ"><b id="rn"></b></button>
+      <button type="button" id="bFin" data-i="ket" aria-label="Kết liễu"><b id="fq"></b></button>
+    </div>
+    <div id="fan" role="menu" aria-label="Chọn chiêu nộ"></div>
+  </section>
+
+  <section id="talk" aria-live="polite"><div><strong id="tn"></strong><p id="tx"></p></div></section>
+  <section id="ask" role="dialog" aria-labelledby="aq"><div><p id="aq"></p><div class="yn"><button type="button" id="aY" class="main">Có</button><button type="button" id="aN" class="alt">Không</button></div></div></section>
+  <div id="bars" aria-hidden="true"><i></i><i></i></div>
+  <div id="bname" role="status"><strong id="na"></strong><span id="nb"></span></div>
+  <section id="loot" aria-label="Phần thưởng"><div><ul id="lt"></ul><button type="button" id="lGo" class="main">Nhận</button></div></section>
+  <section id="veil" aria-hidden="true"></section>
+  <section id="card" role="status"><div><span id="ca"></span><strong id="cb"></strong></div></section>
+
+  <section id="story" aria-label="Cốt truyện"><p id="cap" role="status"></p><button type="button" id="skip">Bỏ qua</button></section>
+
+  <section id="camp" class="over"><div class="sheet scroll" id="campS"><header><h2>Nâng cấp</h2><p class="pt"><b id="pts">0</b> điểm</p><button type="button" id="cKho" class="alt">Kho đồ</button><button type="button" id="cGo" class="main">Tiếp tục</button></header><div id="stats"></div></div></section>
+  <!-- kho đồ: bên trái để trống cho hiệp sĩ 3D đứng, bên phải là các món -->
+  <section id="kho" aria-label="Kho đồ"><div id="kP"><header><h2>Kho đồ</h2><button type="button" id="kUp" class="alt">Nâng cấp</button><button type="button" id="kGo" class="main">Xong</button></header><div id="kT" role="tablist" aria-label="Loại trang bị"></div><div id="kL" class="scroll"></div><p id="kD" aria-live="polite"></p></div></section>
+
+  <section id="pause" class="over"><div class="sheet small scroll"><h2>Tạm dừng</h2><div class="col"><button type="button" id="resume" class="main">Chơi tiếp</button><button type="button" id="pKho" class="alt" hidden>Kho đồ</button><button type="button" id="pLuu" class="alt">Lưu</button><button type="button" id="pSet" class="alt">Cài đặt</button><button type="button" id="pHome" class="alt">Thoát</button></div></div></section>
+
+  <section id="dead" class="over"><div class="sheet small"><h2>Ngươi đã ngã xuống</h2><div class="col"><button type="button" id="again" class="main">Đánh lại</button><button type="button" id="dHome" class="alt">Thoát</button></div></div></section>
+
+  <section id="fin" class="over"><div class="sheet"><span id="fk"></span><h2 id="fn"></h2><p id="ft"></p><p id="fe"></p><div class="col"><button type="button" id="fNew" class="main">Chơi lại từ đầu</button><button type="button" id="fCh" class="alt">Chọn chương</button><button type="button" id="fHome" class="alt">Trang đầu</button></div></div></section>
+
+  <section id="title" class="show">
+    <img src="img/bia-1504.webp" srcset="img/bia-1504.webp 1504w, img/bia-2208.webp 2208w, img/bia-2944.webp 2944w" sizes="(orientation:portrait) 128vw, 59vw" alt="Nữ hiệp sĩ mặc giáp, một tay chống kiếm, một tay giữ cờ, sau lưng là nhà thờ lớn" width="1504" height="1784">
+    <div class="tt">
+      <h1><span>King</span> <span>of.....</span></h1>
+      <div id="load"><p id="loadt">Đang dựng vương quốc</p><div id="bar"><i></i></div></div><script>try { if (JSON.parse(localStorage.getItem('vvl-set')).lang === 'en') document.getElementById('loadt').textContent = 'Building the kingdom'; } catch { }</script>
+      <div id="menu" hidden>
+        <div class="m1"><button type="button" id="play" class="main">Bắt đầu</button><button type="button" id="cont" class="alt" hidden>Tiếp tục</button></div>
+        <div class="m2"><button type="button" id="tCh" aria-haspopup="dialog"></button><button type="button" id="tLuu" aria-haspopup="dialog"></button><button type="button" id="mkb" aria-haspopup="dialog"></button></div>
+        <div class="m3"><button type="button" id="tSet" class="rnd" data-i="cai" aria-label="Cài đặt"></button><button type="button" id="tLoa" class="rnd"></button><button type="button" id="tNg" class="rnd" aria-label="Ngôn ngữ"></button><button type="button" id="tTin" aria-haspopup="dialog"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mk" class="over" role="dialog" aria-labelledby="mkh"><div class="sheet small"><div class="mkl"><h2 id="mkh">Mật khẩu</h2><div id="mkd" role="status"><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="mkt">Đủ mọi chiêu nộ, dùng không giới hạn.</p><div class="col"><button type="button" id="mkx" class="main">Xong</button><button type="button" id="mko" class="alt">Tắt</button></div></div><div id="mkp"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="0">0</button><button type="button" data-k="x" data-i="xoa" aria-label="Xoá"></button></div></div></section>
+
+  <section id="muc" class="over" role="dialog" aria-labelledby="mch"><div class="sheet"><button type="button" id="mcx" data-i="dong" aria-label="Đóng"></button><h2 id="mch">Độ khó</h2><div id="mcl"></div></div></section>
+  <!-- chọn chương, ô lưu, thông tin phiên bản -->
+  <section id="dsc" class="over" role="dialog" aria-labelledby="dcH"><div class="sheet"><button type="button" class="dx" aria-label="Đóng"></button><header><h2 id="dcH">Chọn chương</h2><button type="button" id="dcV" class="alt" hidden></button></header><div id="dcL"></div></div></section>
+  <section id="olu" class="over" role="dialog" aria-labelledby="olH"><div class="sheet"><button type="button" class="dx" aria-label="Đóng"></button><header><h2 id="olH">Lưu game</h2><p id="olD" role="status"></p></header><ul id="olL"></ul></div></section>
+  <section id="ttin" class="over" role="dialog" aria-labelledby="tiH"><div class="sheet small"><button type="button" class="dx" aria-label="Đóng"></button><h2 id="tiH">King of.....</h2><dl><div><dt>Phiên bản</dt><dd id="tiB"></dd></div><div><dt>Cập nhật</dt><dd id="tiN"></dd></div><div><dt>Tác giả</dt><dd id="tiT"></dd></div></dl><p>Có gì mới</p><ul id="tiL"></ul></div></section>
+  <section id="danh" aria-label="Tác giả"><img src="img/bia-1504.webp" srcset="img/bia-1504.webp 1504w, img/bia-2208.webp 2208w, img/bia-2944.webp 2944w" sizes="(orientation:portrait) 128vw, 59vw" alt="" width="1504" height="1784"><div id="dr"></div><button type="button" id="dskip">Bỏ qua</button></section>
+
+  <section id="settings" class="over"><div class="sheet scroll"><header><h2>Cài đặt</h2><div id="v-lang" class="seg" role="group" aria-label="Ngôn ngữ"><button type="button" data-l="vi" lang="vi">Tiếng Việt</button><button type="button" data-l="en" lang="en">English</button></div></header>
+    <div class="set">
+      <label for="v-mus">Nhạc nền</label><input type="range" id="v-mus" min="0" max="1" step=".05">
+      <label for="v-sfx">Âm thanh</label><input type="range" id="v-sfx" min="0" max="1" step=".05">
+      <label for="v-sens">Độ nhạy</label><input type="range" id="v-sens" min=".4" max="2.2" step=".1">
+      <label for="v-fov">Góc nhìn</label><input type="range" id="v-fov" min="-10" max="20" step="1">
+      <span id="lm">Độ khó</span><div id="v-muc" class="seg" role="group" aria-labelledby="lm"></div>
+      <span id="lq">Đồ hoạ</span><div id="v-q" class="seg" role="group" aria-labelledby="lq"><button type="button" data-q="auto">Tự động</button><button type="button" data-q="thap">Thấp</button><button type="button" data-q="vua">Vừa</button><button type="button" data-q="cao">Cao</button></div>
+      <span id="l1">Rung màn hình</span><button type="button" id="v-shake" class="sw" role="switch" aria-labelledby="l1"></button>
+      <span id="l2">Đảo trục dọc</span><button type="button" id="v-inv" class="sw" role="switch" aria-labelledby="l2"></button>
+      <span id="l3">Hiện FPS</span><button type="button" id="v-fps" class="sw" role="switch" aria-labelledby="l3"></button>
+      <span id="l4">Lưu game</span><div class="luu"><span id="luuT" role="status"></span><button type="button" id="v-luu">Lưu</button></div>
+    </div>
+    <p class="keys">WASD di chuyển, chuột trái chém (giữ để chém mạnh), chuột phải đỡ (đúng lúc để phản kích), phím cách né, 1 2 3 kĩ năng, R chiêu nộ, Q đổi chiêu nộ, F kết liễu, T khoá mục tiêu, E dùng.</p>
+    <div class="row"><button type="button" id="sDone" class="main">Xong</button><button type="button" id="reStory" class="alt">Xem cốt truyện</button></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/tu.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/build.js"></script>
+<script src="js/pose.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/mau.js"></script>
+<script src="js/viewmodel.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/cine.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/muc.js"></script>
+<script src="js/dragon.js"></script>
+<script src="js/life.js"></script>
+<script src="js/excalibur.js"></script>
+<script src="js/story.js"></script>
+<script src="js/camp.js"></script>
+<script src="js/fin.js"></script>
+<script src="js/ket.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/shade.js"></script>
+<script src="js/don.js"></script>
+<script src="js/loi.js"></script>
+<script src="js/dia.js"></script>
+<script src="js/arts.js"></script>
+<script src="js/tram.js"></script>
+<script src="js/kysi.js"></script>
+<script src="js/cuoi.js"></script>
+<script src="js/anh.js"></script>
+<script src="js/vuc.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/bang.js"></script>
+<script src="js/ho.js"></script>
+<script src="js/lan.js"></script>
+<script src="js/giap.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/kho.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/day.js"></script>
+<script src="js/khoa.js"></script>
+<script src="js/luu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
