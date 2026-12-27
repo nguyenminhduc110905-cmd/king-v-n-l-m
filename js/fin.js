@@ -103,6 +103,14 @@
     if (sp) { e.fa = 0; e.fin = 0; e.stw = 1; e.cine = 1; e.last(e); e.off = 1; } else e.cine = 1; if ((sp || B && !e.mini) && C.busy()) { P.inv = 1.5; over(); return; }
     /* trả máy về mắt hiệp sĩ, quay sẵn về phía kẻ gần nhất */ let n = null, d = 15; for (const o of GM.D) if (!o.death && !o.off && H(o.x - P.x, o.z - P.z) < d) { d = H(o.x - P.x, o.z - P.z); n = o; } if (n && P.lockOn) P.yaw = Math.atan2(P.x - n.x, P.z - n.z); P.pitch = 0; Q.pose(0); W.collide(P, .42); yield* C.eyes(.6); P.inv = .8; over();
   }
+  /* người chơi chọn giết trùm: mỗi trùm một cảnh riêng trong xu.js. Kịch bản của chương đứng chờ tới khi cảnh xong */
+  function* xu(e, id) {
+    const C = G.camp; C.film(1); C.can = C.sk = 0; P.inv = 60; P.lift = 0; e.last = null; e.off = 0; e.fin = 2; e.fa = 0; e.stun = e.khg = e.guard = 0; e.lui = null; P.block = false; Q.who = e; Q.gt = 1; Q.gd = 0; Q.pose(0); Q.aw = 0; const c = X.c = X.mk(e); C.track = null; X.id = 'xu_' + id; S('sharp', 0, 0, .6); G.ui.flash('kl'); document.getElementById('game').classList.add('kl'); if (e.k !== 'dragon') e.yaw = c.a;
+    const N0 = GM.N.filter(o => H(o.x - e.x, o.z - e.z) < 14 || H(o.x - P.x, o.z - P.z) < 9); GM.N = GM.N.filter(o => !N0.includes(o)); /* người đứng gần lùi khỏi khung hình */ for (const o of [...GM.D, ...GM.K]) if (o !== e && !o.death && !o.air) { const dx = o.x - c.x, dz = o.z - c.z0, d = H(dx, dz) || 1, m = 9 + (o.r || .4); if (d < m) W.move(o, o.x + dx / d * (m - d), o.z + dz / d * (m - d), o.r || .4); }
+    const it = X.XU[id](c); let q = it.next(); Q.jump(); while (!q.done) { const f = q.value, t1 = GM.time + f; yield typeof f === 'function' ? () => f() || c.dead && C.sk : () => GM.time >= t1 || c.dead && C.sk; if (c.dead && C.sk) break; q = it.next(); }
+    C.can = C.sk = 0; c.het(); c.die(); C.can = 0; P.lift = 0; X.tw.length = 0; Q.gt = 0; X.c = null; GM.N.push(...N0); W.collide(P, .42); P.y = W.ground(P.x, P.z); P.inv = 1.5; over();
+  }
+  X.xu = (e, id) => { X.on = 1; X.tgt = null; G.camp.side(xu(e, id)); return () => !X.on; };
   X.L = []; const MR = 100; /* kết liễu cả nhóm: X.many trong ket.js */
   X.go = (e = X.tgt, id) => { if (!id && X.L.length > 1 && (!e || X.L.includes(e)) && !X.on && !G.arts.on && GM.state === 'play' && !P.dead) { const L = X.L.filter(o => !o.death && o.fin === 1 && !o.off).slice(0, 8); if (L.length > 1) { X.on = 1; X.tgt = null; X.L = []; G.camp.side(G.cuoi.ok() ? G.cuoi.many(L, over) : X.many(L, over)); return; } } if (!e || X.on || G.arts.on || GM.state !== 'play' || P.dead || e.death || e.fin !== 1) return; X.on = 1; X.tgt = null; G.camp.side(G.cuoi.ok() ? G.cuoi.run(e, id, over) : run(e, id)); };
   const L8 = []; X.after = f => X.on ? L8.push(f) : f(); /* việc để dành tới khi hết cảnh kết liễu */

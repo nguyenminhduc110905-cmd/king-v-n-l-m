@@ -4,7 +4,7 @@ const W = G.W = { size: 900, N: 200, half: 450, limit: 300, places: {} };
 
 /* ---------- uniform dùng chung ---------- */
 Object.assign(G.U, {
-  time: { value: 0 }, sunDir: { value: new THREE.Vector3(.5, .5, .5) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogCol: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() },
+  time: { value: 0 }, /* màu viền khi thân xác tan đi */ tan: { value: new THREE.Color(3.2, .8, .12) }, sunDir: { value: new THREE.Vector3(.5, .5, .5) }, sunCol: { value: new THREE.Color(1, 1, 1) }, fogCol: { value: new THREE.Color() }, fogSun: { value: new THREE.Color() },
   skyTop: { value: new THREE.Color() }, night: { value: 0 }, fogD: { value: .0021 }, ink: { value: 0 } /* 0..1: cảnh vật phai thành sắc bạc, dùng trong lãnh địa */, gnd: { value: new THREE.Color() }, skyE: { value: new THREE.Color() }, cam: { value: new THREE.Vector3() }, storm: { value: 0 }, flash: { value: 0 }, snow: { value: 0 }, gale: { value: 0 } /* gió giật 0..1 */, hole: { value: new THREE.Vector4(0, 1, 0, 0) } /* lỗ hổng trên mây: hướng, độ mở */, cut: { value: new THREE.Vector4(0, 0, 1, 0) }, sub: { value: new THREE.Vector3() }
 });
 { // sương mù có ánh mặt trời, dùng cho mọi vật liệu

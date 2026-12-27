@@ -411,7 +411,6 @@ Vợ ngươi mở cửa, rồi hỏi ngươi là ai. Đúng không?|Your wife op
 Cô ấy vẫn dọn ba cái bát.|She still sets three bowls.
 Câm đi! Không ai dọn bát cho ta cả!|Silence! No one sets a bowl for me!
 Bấm liên tục để đẩy lùi!|Tap fast to push back!
-Giữ nút để tụ lực|Hold to charge
 Giữ nút để rút kiếm|Hold to draw the sword
 Giữ chặt, đừng buông!|Hold tight, don't let go!
 Còn 5% máu: chạm nút đỏ để kết liễu|5% health left: tap the red button to finish it
@@ -431,7 +430,6 @@ Bùa|Amulets
 Giáp ngựa|Horse
 Đã vỡ để cứu ngươi|It broke to save you
 Cần có chiêu nộ Kỵ sĩ trắng|Needs the White Knight rage skill
-Nộ vô hạn|Endless rage
 Mật khẩu|Password
 Đóng|Close
 Giữ nút chém: xuống ngựa và làm choáng quanh mình|Hold attack: dismount and stun everyone around you
@@ -661,7 +659,6 @@ Trang đầu|Title screen
 Nữ hiệp sĩ mặc giáp, một tay chống kiếm, một tay giữ cờ, sau lưng là nhà thờ lớn|A knight in armour, one hand on her sword, the other holding a banner, a cathedral behind her
 Đang dựng vương quốc|Building the kingdom
 Bắt đầu|Start
-Đủ mọi chiêu nộ, dùng không giới hạn.|Every rage skill, with no limits.
 Tắt|Turn off
 Xoá|Delete
 Độ khó|Difficulty
@@ -703,9 +700,13 @@ Tắt âm thanh|Turn sound off
 Phiên bản|Version
 Cập nhật|Updated
 Có gì mới|What's new
-Bản hoàn chỉnh: sáu chương, ba cái kết|Complete edition: six chapters, three endings
-Áo choàng và cờ trên giáo mềm như vải thật|Capes and the lance pennant move like real cloth
-Trò chuyện thì luôn thấy rõ mặt người nói|Every speaker stays in clear view
+Đã mở hết|All unlocked
+Mở mọi chương, mọi chiêu. Nộ và mana không bao giờ cạn.|Every chapter, every skill. Rage and mana never run out.
+Chọn giết trùm: mỗi trùm một đòn kết liễu riêng|Choose to kill a boss: each one has its own finisher
+Bỏ cảnh giữ nút bắn chưởng, trận đánh trùm liền mạch|No more hold-to-blast scene, boss fights flow without a break
+Mật khẩu mở mọi chương, mọi chiêu, mana không cạn|The password opens every chapter and skill, with endless mana
+Cửa tu viện cổ ở Chương III đi qua được hết|Every door of the old abbey in Chapter III can be walked through
+Văn Lâm|Văn Lâm
 `;
   let D = null, on = false; const nho = new Map(), T = s => {
     if (!on || typeof s !== 'string') return s; const t = s.trim(); if (!t || !/[^\x00-\x40\x5b-\x60\x7b-\x7f]/.test(t)) return s;

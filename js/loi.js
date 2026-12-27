@@ -37,6 +37,9 @@
   /* trong trận: một dòng dưới thanh máu của nó, không chặn tay người chơi */
   let nx = 0, wait = null; L.say = (e, t, dl = 0) => { if (!t || !e) return; if (dl) { wait = { e, t, dl }; return; } const b = $('loi'); b.textContent = pair(e) ? `${e.d.n.split(' ')[0]}: ${t}` : t; b.classList.add('show'); L.t = len(t) + .5; nx = R(10, 15); L.voice(e); };
   L.hush = () => { wait = null; if (L.t > 0) { L.t = 0; $('loi').classList.remove('show'); } };
+  /* trò chuyện ngay giữa trận: từng câu nối nhau dưới thanh máu của trùm, tay vẫn đánh */
+  let hang = null; L.noi = (e, l) => { hang = { e, l: [...l], t: .6 }; };
+  const noiTiep = dt => { const e = hang.e; if (e.death || e.off || e.fin || GM.boss !== e) { hang = null; return; } if (L.t > 0 || wait || (hang.t -= dt) > 0) return; const [n, t] = hang.l.shift(), me = n === 'Văn Lâm', b = $('loi'); b.textContent = me ? n + ': ' + t : t; b.classList.add('show'); L.t = len(t) + .4; if (me) SND.play('talk', 0, 0, .7); else L.voice(e); hang.t = .15; if (!hang.l.length) hang = null; };
   L.half = e => L.say(e, of(e)?.nua?.[e.ph - 1], .7);
   L.guc = e => { const q = of(e); if (q) L.say(e, e.risen || pair(e) && !(e.tw && !e.tw.death) ? q.guc2 || q.guc : q.guc, .45); }; L.day = e => L.say(e, of(e)?.day, .5);
   L.mat = e => G.fin.after(() => { if (!e.death) L.say(e, of(e)?.mat, .6); });
@@ -56,6 +59,7 @@
   L.update = dt => {
     const play = GM.state === 'play'; if (L.t > 0) { if (play) L.t -= dt; if (L.t <= 0 || !GM.mini && !GM.boss && play || !play && GM.state !== 'pause') L.hush(); }
     if (wait && play && !G.fin.on && (wait.dl -= dt) <= 0) { const w = wait; wait = null; if (!w.e.death && !w.e.gone) L.say(w.e, w.t); }
+    if (hang && play && !G.fin.on) noiTiep(dt);
     if (play && nx > 0) nx -= dt; const e = GM.mini; if (play && e && e.slot && e.slot.on && !e.fin && !e.death && !(e.stun > 0) && L.t <= 0 && !wait && nx <= 0 && H(e.x - P.x, e.z - P.z) < 16) { if (nx === 0) nx = R(6, 9); else bark(pair(e) && e.tw && !e.tw.death && !e.tw.fin && Math.random() < .5 ? e.tw : e); } else if (!e) nx = 0;
   };
   L.LOI = LOI; L.MI = MI; L.ID = ID;

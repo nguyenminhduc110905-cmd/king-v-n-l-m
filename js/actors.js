@@ -259,7 +259,7 @@ vec3 thit(vec2 w,vec3 p,vec3 N,vec3 V){
   const NEAR = `if(vX.w<0.) discard; { /* sát ống kính thì mờ dần thay vì che kín màn hình */ float nd=length(vViewPosition); if(nd<.4&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=smoothstep(.2,.4,nd)) discard; }
 float dn=1.; if(vD>0.){ dn=hsh(vO)*.75+hsh(vO*.4)*.25-vD; if(dn<0.) discard; }\n#include <map_fragment>`;
   const look = s => { // tô bóng chung: kim loại soi trời đất, viền sáng, chớp khi trúng đòn, cháy tan
-    s.uniforms.uSunDirF = G.U.sunDir; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vX,vT; varying vec3 vO; varying float vD; varying vec2 vW; uniform vec3 uGnd,uSkyE,uSunCol; uniform vec3 uSunDirF; ${DIS}
+    s.uniforms.uSunDirF = G.U.sunDir; s.uniforms.uTan = G.U.tan; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vX,vT; varying vec3 vO; varying float vD; varying vec2 vW; uniform vec3 uGnd,uSkyE,uSunCol; uniform vec3 uSunDirF,uTan; ${DIS}
 ${MAU}`).replace('#include <opaque_fragment>', `
           float mt=vX.x;
 #ifdef NV
@@ -282,7 +282,7 @@ ${MAU}`).replace('#include <opaque_fragment>', `
 #ifdef MAU
           if(mB>.01){ /* máu còn ướt: soi trời, bắt nắng */ vec3 V=normalize(vViewPosition),Rw=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz; float F=.05+.55*pow(1.-max(dot(V,normal),0.),4.); outgoingLight+=(uSkyE*smoothstep(-.1,.6,Rw.y)*F+uSunCol*pow(max(dot(Rw,uSunDirF),0.),48.)*.5)*mB; }
 #endif
-          outgoingLight+=vec3(1.,.42,.24)*vX.y*(vX.w>1.45?.05:.12); if(vD>0.) outgoingLight+=(vT.a<-.5?vec3(.55,1.5,2.5):vec3(3.2,.8,.12))*(1.-smoothstep(0.,.14,dn));
+          outgoingLight+=vec3(1.,.42,.24)*vX.y*(vX.w>1.45?.05:.12); if(vD>0.) outgoingLight+=(vT.a<-.5?vec3(.55,1.5,2.5):uTan)*(1.-smoothstep(0.,.14,dn));
           #include <opaque_fragment>`); };
   // màu thép và vải của hiệp sĩ theo bộ giáp (thép, da quỷ, hắc giáp, phù thuỷ, vảy rồng, vua bóng tối)
   const HM = { value: new THREE.Vector3(1, 1, 1) }, HC = { value: new THREE.Vector4(0, 0, 0, 0) }, SET = { thep: [1, 1, 1, 0, 0, 0, 0], grumak: [.46, .33, .25, .34, .13, .05, 1], hac: [.17, .19, .27, .10, .12, .22, 1], phu: [.52, .40, .78, .30, .09, .42, 1], da: [.66, .60, .52, .20, .17, .13, 1], rong: [.86, .30, .16, .50, .10, .03, 1], bang: [.62, .92, 1.38, .06, .22, .46, 1], troi: [1.30, .73, .16, .94, .86, .74, 1], den: [.34, .27, .30, .42, .05, .04, 1] }, HK = { value: new THREE.Vector3(1, 1, 1) }, CAPE = { grumak: [.34, .19, .10], hac: [.07, .08, .15], phu: [.30, .11, .50], da: [.36, .32, .27], rong: [.52, .07, .03], bang: [.30, .58, .95], den: [.24, .04, .04] }, WH = [1, 1, 1];

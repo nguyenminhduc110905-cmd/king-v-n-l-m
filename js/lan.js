@@ -30,7 +30,7 @@
   GM.BO.lancelot = { n: 'Lancelot', kind: 'paladin', hp: 4300, dm: 28, sp: 3.4, r: .5, sc: 1.18, h: 2.26, xp: 150, snd: 'clang', ds: 'gruntd', po: 1.1, noKb: 1, ph: [.64, .32], hx: HX, lc: NUOC, mv: [['l1', 'a2', 'at', 'l2', 'ag', 'l1'], ['l1', 'l2', 'l3', 'l4', 'l5', 'at', 'ax'], ['l1', 'a5', 'l3', 'l4', 'l5', 'l2', 'l6']], cd: [[1.3, 2.3], [.8, 1.7], [.55, 1.35]] };
   X.LAN = { deco: 'lancelot', col: [10.15, .3, .4], vr: 1, nuoc: 1 };
   G.mini.D.do = { n: 'Người Lái Đò', kind: 'caster', hp: 1550, dm: 26, sp: 2.7, r: .55, sc: 1.4, h: 2.95, xp: 110, snd: 'caster', ds: 'dragond', po: 1.3, noKb: 1, tele: 1, far: 9, ph: [.5], add: ['imp', 'imp'], mv: [['o1', 'o2', 'o3', 'o1'], ['o1', 'o2', 'o4', 'o3', 'o2']], cd: [[1.5, 2.5], [1, 1.9]], tint: [.42, .66, .74], lc: NUOC, hx: HX, pt: 1 };
-  Object.assign(G.loi.MI, { do: [['cas', 1, .92, .7], ['noip', 1, .8]] }); G.loi.ID.lancelot = ['men', 1, .86, .7]; G.loi.TR = { lancelot: ['noih', 1, .86] };
+  Object.assign(G.loi.MI, { do: [['cas', 1, .92, .7], ['noip', 1, .8]] }); G.loi.ID.lancelot = ['men', 1, .86, .7]; G.loi.TR = { lancelot: ['noih', 1, .86], gareth: ['noih', 1, .93], morgath: ['noip', 1, .8], lord: ['noih', 1.05, .76] };
   G.loi.LOI.do = { gap: ['Đò của ta chở được một người.', 'Bước lên là quên hết. Ngươi muốn quên ai?', ['lam', 'Không. Ta muốn nhớ.'], 'Vậy thì đi bộ. Dưới đáy hồ.'], lai: 'Khách quen. Đò vẫn còn một chỗ.', nua: ['Nước lên rồi! Xuống đò đi!'], danh: ['Trả tiền đò đi!', 'Chìm rồi sẽ hết đau.', 'Ai lên đò cũng cảm ơn ta.'], guc: 'Đò… trôi mất rồi…' };
 
   /* ==================== đồ đeo ==================== */

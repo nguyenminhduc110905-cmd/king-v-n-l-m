@@ -3,7 +3,7 @@
 {
   if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(Array.isArray(r) ? r[0] : r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
   const D = { mus: .7, sfx: .9, sens: 1, fov: 0, inv: 0, shake: 1, q: 'auto', fps: 0, muc: 1, lang: 'vi', tat: 0 }; let s = {}; try { s = JSON.parse(localStorage.getItem('vvl-set') || '{}') || {}; } catch { }
-  /* số phiên bản hiện ở trang đầu: đổi mỗi lần cập nhật */ G.BAN = { so: 28, ngay: '26/12/2026', tac: 'Nguyễn Minh Đức', moi: ['Bản hoàn chỉnh: sáu chương, ba cái kết', 'Áo choàng và cờ trên giáo mềm như vải thật', 'Trò chuyện thì luôn thấy rõ mặt người nói'] };
+  /* số phiên bản hiện ở trang đầu: đổi mỗi lần cập nhật */ G.BAN = { so: 29, ngay: '27/12/2026', tac: 'Nguyễn Minh Đức', moi: ['Chọn giết trùm: mỗi trùm một đòn kết liễu riêng', 'Bỏ cảnh giữ nút bắn chưởng, trận đánh trùm liền mạch', 'Mật khẩu mở mọi chương, mọi chiêu, mana không cạn', 'Cửa tu viện cổ ở Chương III đi qua được hết'] };
   G.set = { ...D }; for (const k in D) if (typeof s[k] === typeof D[k]) G.set[k] = s[k];
   if (G.set.lang !== 'en') G.set.lang = 'vi'; G.saveSet = () => { try { localStorage.setItem('vvl-set', JSON.stringify(G.set)); } catch { } };
   // pr: độ nét, grass: mật độ cỏ, gR: tầm cỏ, sh: cỡ bóng, sR: tầm bóng, se: mấy khung vẽ bóng một lần, tree/crowd: tầm vẽ chi tiết
