@@ -33,8 +33,8 @@
   /* mở một bản lưu */ const moBan = s => { dong(); GM.vao.gate(() => { C.stop(); GM.vao.off(); UI.show('hud', false); GM.fresh(); ghi('vvl-save', s); const q = GM.saved() || s; C.ch = q.ch; C.cp = q.cp | 0; C.resume(q); }); };
 
   /* ---------- các bảng ---------- */
-  const BANG = ['dsc', 'olu', 'ttin'], early = () => performance.now() - X.t0 < 260, dong = () => { for (const b of BANG) UI.show(b, false); };
-  const mo = id => { X.t0 = performance.now(); UI.show(id); $(id).querySelector('.sheet').scrollTop = 0; document.exitPointerLock?.(); };
+  const BANG = ['dsc', 'olu', 'ttin', 'toan'], early = () => performance.now() - X.t0 < 260, dong = () => { for (const b of BANG) UI.show(b, false); };
+  const mo = X.mo = id => { X.t0 = performance.now(); UI.show(id); $(id).querySelector('.sheet').scrollTop = 0; document.exitPointerLock?.(); };
   for (const b of BANG) $(b).addEventListener('click', e => { if (early()) return; if (e.target === $(b) || e.target.closest('.dx')) { S('click'); UI.show(b, false); } });
   for (const e of document.querySelectorAll('.dx')) e.innerHTML = icon('dong');
   addEventListener('keydown', e => { if (e.key === 'Escape' && BANG.some(b => $(b).classList.contains('show'))) { e.stopImmediatePropagation(); dong(); } }, true);

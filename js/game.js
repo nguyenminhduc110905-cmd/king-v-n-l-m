@@ -98,7 +98,7 @@ const P = G.player = {};
   GM.punch = (p, y = 0, r = 0) => { GM.cv = GM.cv || [0, 0, 0]; GM.cv[0] += p; GM.cv[1] += y; GM.cv[2] += r; };
   GM.kickv = (a) => { GM.shake = Math.max(GM.shake, a); };
   /* đếm từng việc người chơi làm được, cho buổi tập: chém nhẹ, chém mạnh, chém vào thế đỡ, phá thế đỡ, phản kích, đỡ, trúng đòn, né chính xác */ GM.dem = { nhe: 0, nang: 0, nhg: 0, pg: 0, pk: 0, do: 0, dau: 0, nex: 0 };
-  GM.tip = (k, t) => { if (GM.tips[k] || G.day.on) return; GM.tips[k] = 1; G.ui.tip(t); };
+  GM.tip = (k, t) => { if (GM.tips[k] || G.day.on || G.arts.on) return; GM.tips[k] = 1; G.ui.tip(t); };
   const say = (t, c = 'good') => { const [fx, fz] = fwd(); FX.num(P.x + fx * 1.8, P.y + (c === 'do' && !GM.boss && !GM.mini ? 2.2 : 1.92) + P.ride * .8, P.z + fz * 1.8, t, c); };
 
   /* ---------- nộ và mana ---------- */

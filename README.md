@@ -41,4 +41,4 @@ rồi vào http://localhost:8000. Mở thẳng tệp `index.html` thì game khô
 
 **Nguyễn Minh Đức**: ý tưởng, kịch bản, thiết kế.
 
-Phiên bản 29, cập nhật 27/12/2026.
+Phiên bản 30, cập nhật 27/12/2026.

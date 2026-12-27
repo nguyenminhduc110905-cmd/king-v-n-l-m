@@ -707,6 +707,19 @@ Bỏ cảnh giữ nút bắn chưởng, trận đánh trùm liền mạch|No mor
 Mật khẩu mở mọi chương, mọi chiêu, mana không cạn|The password opens every chapter and skill, with endless mana
 Cửa tu viện cổ ở Chương III đi qua được hết|Every door of the old abbey in Chapter III can be walked through
 Văn Lâm|Văn Lâm
+Toàn màn hình|Full screen
+Thoát toàn màn hình|Exit full screen
+Mở trang riêng|Open the game page
+Mở trang này bằng Safari|Open this page in Safari
+Chạm nút Chia sẻ|Tap the Share button
+Chạm ••• rồi Chia sẻ|Tap ••• then Share
+Chọn Thêm vào MH chính|Choose Add to Home Screen
+Mở game từ biểu tượng mới|Open the game from its new icon
+iPhone chỉ cho chơi kín màn hình khi mở từ Màn hình chính.|iPhone only allows full screen when the game is opened from the Home Screen.
+Khung này không cho phóng to. Mở trang riêng của game rồi bấm lại nút này.|This frame can't go full screen. Open the game's own page, then press this button again.
+Trình duyệt này không cho phóng to. Hãy mở bằng Chrome hoặc Safari.|This browser can't go full screen. Please use Chrome or Safari.
+Kiếm thánh: nhà vua hiện rõ mặt, áo giáp, bước chân và nhát chém như người thật|Holy Sword: the king now has a clear face and armour, and steps and strikes like a real man
+Nút chơi toàn màn hình ở trang đầu và trong Cài đặt|Full screen button on the start page and in Settings
 `;
   let D = null, on = false; const nho = new Map(), T = s => {
     if (!on || typeof s !== 'string') return s; const t = s.trim(); if (!t || !/[^\x00-\x40\x5b-\x60\x7b-\x7f]/.test(t)) return s;

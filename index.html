@@ -7,6 +7,12 @@
 <meta name="claude:search" content="King of..... (Vua Văn Lâm): game hành động 3D góc nhìn thứ nhất ở châu Âu trung cổ, chơi màn hình ngang trên điện thoại. Rút Excalibur khỏi đá, đỡ và né chính xác để phản kích, chặt đứt tay chân quỷ, kết liễu ngẫu nhiên, mưa vạn kiếm, linh hồn nhà vua khổng lồ trồi lên từ hồ vung thánh kiếm, Thổ thuật, kỵ sĩ trắng cưỡi bạch mã mọc cánh lao giáo, tám thanh kiếm ánh sáng bay quanh người, giáp hoàng kim, khoá mục tiêu, đọ kiếm với trùm. Sáu chương phim về thanh kiếm cứu được thế giới, đổi lại người thương sẽ quên ngươi mãi mãi. Lựa chọn Có hoặc Không, ba cái kết. Tiếng Việt và English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="King of.....">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" type="image/png" href="img/icon-192.png">
 <meta name="theme-color" content="#17130f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,12 +23,25 @@
 <body>
 <main id="game">
   <script>
+  // mở từ Màn hình chính của iPhone: kho lưu tách khỏi Safari, màn chơi đi theo địa chỉ (js/toan.js gửi) và chỉ nhận một lần
+  try {
+    const m = /^#luu=([\w-]+)/.exec(location.hash);
+    if (m) {
+      if (navigator.standalone === true && !localStorage.getItem('vvl-theo') && !localStorage.getItem('vvl-save') && !localStorage.getItem('vvl-tien')) {
+        const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+        for (const k of ['save', 'tien', 'o', 'best', 'set', 'seen']) if (typeof o[k] === 'string') { JSON.parse(o[k]); localStorage.setItem('vvl-' + k, o[k]); } localStorage.setItem('vvl-theo', '1');
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch { }
   // chạy ngay khi trang vừa mở: điện thoại dựng dọc thì xoay khung game để luôn là màn hình ngang
   function fitGame() {
-    const e = document.getElementById('game'), a = innerWidth, b = innerHeight, rot = matchMedia('(pointer: coarse)').matches && b > a, w = rot ? b : a, h = rot ? a : b, c = e.classList, s = e.style;
+    const e = document.getElementById('game'), a = innerWidth; let b = innerHeight, d = 0;
+    /* mở từ Màn hình chính: iPhone có lúc báo thiếu phần thanh trạng thái, đo lại để kín màn hình */ if (navigator.standalone === true) { d = document.getElementById('do'); if (!d) { d = document.createElement('i'); d.id = 'do'; d.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden'; document.body.appendChild(d); } d = Math.max(0, d.offsetHeight - b); b += d; }
+    const rot = matchMedia('(pointer: coarse)').matches && b > a, w = rot ? b : a, h = rot ? a : b, c = e.classList, s = e.style;
     if (!w || !h) return { w, h, rot };
     c.toggle('rot', rot); c.toggle('por', w < h); c.toggle('low', w >= h && h <= 500);
-    s.width = rot ? w + 'px' : ''; s.height = rot ? h + 'px' : '';
+    s.width = rot ? w + 'px' : ''; s.height = rot || d ? h + 'px' : '';
     s.setProperty('--vw', w / 100 + 'px'); s.setProperty('--vh', h / 100 + 'px'); s.setProperty('--vmin', Math.min(w, h) / 100 + 'px');
     return { w, h, rot };
   }
@@ -88,7 +107,7 @@
       <div id="menu" hidden>
         <div class="m1"><button type="button" id="play" class="main">Bắt đầu</button><button type="button" id="cont" class="alt" hidden>Tiếp tục</button></div>
         <div class="m2"><button type="button" id="tCh" aria-haspopup="dialog"></button><button type="button" id="tLuu" aria-haspopup="dialog"></button><button type="button" id="mkb" aria-haspopup="dialog"></button></div>
-        <div class="m3"><button type="button" id="tSet" class="rnd" data-i="cai" aria-label="Cài đặt"></button><button type="button" id="tLoa" class="rnd"></button><button type="button" id="tNg" class="rnd" aria-label="Ngôn ngữ"></button><button type="button" id="tTin" aria-haspopup="dialog"></button></div>
+        <div class="m3"><button type="button" id="tSet" class="rnd" data-i="cai" aria-label="Cài đặt"></button><button type="button" id="tLoa" class="rnd"></button><button type="button" id="tNg" class="rnd" aria-label="Ngôn ngữ"></button><button type="button" id="tTo" class="rnd"></button><button type="button" id="tTin" aria-haspopup="dialog"></button></div>
       </div>
     </div>
   </section>
@@ -100,9 +119,10 @@
   <section id="dsc" class="over" role="dialog" aria-labelledby="dcH"><div class="sheet"><button type="button" class="dx" aria-label="Đóng"></button><header><h2 id="dcH">Chọn chương</h2><button type="button" id="dcV" class="alt" hidden></button></header><div id="dcL"></div></div></section>
   <section id="olu" class="over" role="dialog" aria-labelledby="olH"><div class="sheet"><button type="button" class="dx" aria-label="Đóng"></button><header><h2 id="olH">Lưu game</h2><p id="olD" role="status"></p></header><ul id="olL"></ul></div></section>
   <section id="ttin" class="over" role="dialog" aria-labelledby="tiH"><div class="sheet small"><button type="button" class="dx" aria-label="Đóng"></button><h2 id="tiH">King of.....</h2><dl><div><dt>Phiên bản</dt><dd id="tiB"></dd></div><div><dt>Cập nhật</dt><dd id="tiN"></dd></div><div><dt>Tác giả</dt><dd id="tiT"></dd></div></dl><p>Có gì mới</p><ul id="tiL"></ul></div></section>
+  <section id="toan" class="over" role="dialog" aria-labelledby="toH"><div class="sheet small"><button type="button" class="dx" aria-label="Đóng"></button><h2 id="toH">Toàn màn hình</h2><p id="toP"></p><ol id="toL"></ol><a id="toA" class="main" target="_blank" rel="noopener">Mở trang riêng</a></div></section>
   <section id="danh" aria-label="Tác giả"><img src="img/bia-1504.webp" srcset="img/bia-1504.webp 1504w, img/bia-2208.webp 2208w, img/bia-2944.webp 2944w" sizes="(orientation:portrait) 128vw, 59vw" alt="" width="1504" height="1784"><div id="dr"></div><button type="button" id="dskip">Bỏ qua</button></section>
 
-  <section id="settings" class="over"><div class="sheet scroll"><header><h2>Cài đặt</h2><div id="v-lang" class="seg" role="group" aria-label="Ngôn ngữ"><button type="button" data-l="vi" lang="vi">Tiếng Việt</button><button type="button" data-l="en" lang="en">English</button></div></header>
+  <section id="settings" class="over"><div class="sheet scroll"><header><h2>Cài đặt</h2><button type="button" id="sTo" class="rnd"></button><div id="v-lang" class="seg" role="group" aria-label="Ngôn ngữ"><button type="button" data-l="vi" lang="vi">Tiếng Việt</button><button type="button" data-l="en" lang="en">English</button></div></header>
     <div class="set">
       <label for="v-mus">Nhạc nền</label><input type="range" id="v-mus" min="0" max="1" step=".05">
       <label for="v-sfx">Âm thanh</label><input type="range" id="v-sfx" min="0" max="1" step=".05">
@@ -166,6 +186,7 @@
 <script src="js/day.js"></script>
 <script src="js/khoa.js"></script>
 <script src="js/luu.js"></script>
+<script src="js/toan.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

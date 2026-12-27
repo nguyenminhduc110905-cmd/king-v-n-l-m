@@ -288,7 +288,26 @@ ${MAU}`).replace('#include <opaque_fragment>', `
   const HM = { value: new THREE.Vector3(1, 1, 1) }, HC = { value: new THREE.Vector4(0, 0, 0, 0) }, SET = { thep: [1, 1, 1, 0, 0, 0, 0], grumak: [.46, .33, .25, .34, .13, .05, 1], hac: [.17, .19, .27, .10, .12, .22, 1], phu: [.52, .40, .78, .30, .09, .42, 1], da: [.66, .60, .52, .20, .17, .13, 1], rong: [.86, .30, .16, .50, .10, .03, 1], bang: [.62, .92, 1.38, .06, .22, .46, 1], troi: [1.30, .73, .16, .94, .86, .74, 1], den: [.34, .27, .30, .42, .05, .04, 1] }, HK = { value: new THREE.Vector3(1, 1, 1) }, CAPE = { grumak: [.34, .19, .10], hac: [.07, .08, .15], phu: [.30, .11, .50], da: [.36, .32, .27], rong: [.52, .07, .03], bang: [.30, .58, .95], den: [.24, .04, .04] }, WH = [1, 1, 1];
   /* giáp hoàng kim của chiêu Tai họa của Chúa trời: dâng từ chân lên. x: mép vàng đang tới độ cao nào, y: độ sáng của mép */
   const HG = G.gild = { value: new THREE.Vector2(-9, 0) }, HQ = SET.troi;
-  const nvMat = p => (Crowd.nv ||= {})[p] ||= G.lam({ map: G.NV.A[p], normalMap: G.NV.N[p] || null, vertexColors: false }, 'nv' + (G.NV.N[p] ? 1 : 0) + (G.tier ? 'm' : ''), s => {
+  /* hồn vua Arthur: từ nước hoá thành người. uF: phía trên độ cao này đã là người thật, uW: mặt hồ, uE: mắt sáng, uU: ướt, uX: tan ra, uA: độ đậm */
+  const HON = G.hon = { uF: { value: 9 }, uW: { value: -99 }, uE: { value: 0 }, uU: { value: 0 }, uX: { value: 0 }, uA: { value: 1 } };
+  const hon = s => {
+    Object.assign(s.uniforms, HON); s.uniforms.uNi = G.U.night; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHw;').replace('#include <project_vertex>', 'vHw=transformed;\n#include <project_vertex>');
+    s.fragmentShader = `uniform float uF,uW,uE,uU,uX,uA,uTime,uNi; varying vec3 vHw;
+float hq(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float hv(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hq(i),hq(i+vec3(1.,0.,0.)),f.x),mix(hq(i+vec3(0.,1.,0.)),hq(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hq(i+vec3(0.,0.,1.)),hq(i+vec3(1.,0.,1.)),f.x),mix(hq(i+vec3(0.,1.,1.)),hq(i+vec3(1.)),f.x),f.y),f.z); }
+` + s.fragmentShader.replace('outgoingLight+=vec3(1.,.42,.24)*vX.y', 'outgoingLight+=vec3(1.,.42,.24)*0.').replace('#include <opaque_fragment>', `
+          { vec3 V=normalize(vViewPosition); float nv=abs(dot(normal,V)),fr=pow(1.-nv,2.6),n1=hv(vO*vec3(8.,7.,8.)+vec3(0.,uTime*.7,0.)); vec3 Nw=(vec4(normal,0.)*viewMatrix).xyz; float sl=max(dot(Nw,uSunDirF),0.);
+            if(uX>0.&&hv(vO*13.)*.7+n1*.3<uX*1.05) discard;
+            /* dòng nước mảnh chảy dọc người */ float st=hv(vec3(vO.x*34.,vO.y*3.2+uTime*2.4,vO.z*34.)); st=pow(st,7.)*2.2*(1.-.8*smoothstep(1.48,1.56,vO.y));
+            float d=vO.y-uF+(n1-.5)*.36,k=smoothstep(-.03,.05,d),cr=smoothstep(1.738,1.75,vO.y)*smoothstep(.12,.3,o0.r-o0.b),g=pow(clamp(dot(o0,vec3(.35,.5,.3))*1.7,0.,1.),.62);
+            float sg=dot(uSkyE,vec3(.33)),li=clamp(.55+.5*sg,.6,1.); vec3 w=mix(vec3(.012,.075,.24),vec3(.30,.62,.92),clamp(pow(g,1.5)*(.42+.5*sl+.25*(Nw.y*.5+.5)),0.,1.)); w=w*li+vec3(.45,.80,1.)*(fr*.8+st*(.22+.4*fr))*li; w=mix(w,o0*(.6+.9*sl)+vec3(1.,.8,.4)*fr*.5,cr);
+            /* người thật: hơi sáng từ bên trong để đêm mưa vẫn rõ mặt, viền xanh của linh hồn */ vec3 h=outgoingLight*mix(.9,1.12,uNi)+o0*vec3(.30,.34,.42)*mix(.1+.6*(1.-smoothstep(0.,.5,sl)),1.,uNi)+vec3(.34,.66,1.)*fr*mix(.22,.5,uNi)*(1.+uU); h+=(uSkyE*.3+uSunCol*.12+.06)*st*uU;
+            { vec2 e=vec2(abs(vO.x)-.0325,vO.y-EYE_Y); float q=step(.09,vO.z); h+=vec3(.55,.9,1.25)*uE*q*(exp(-dot(e,e)*60000.)*1.1+exp(-dot(e,e)*7000.)*.2*mix(.5,1.4,uNi)); }
+            outgoingLight=mix(w,h,k)+vec3(.55,.9,1.2)*exp(-d*d*420.)*1.5;
+            float al=uA*mix(.93,1.,k),wy=vHw.y-uW; if(uW>-90.){ float fo=smoothstep(2.6,.1,wy+(hv(vec3(vHw.xz*1.3,uTime*1.5))-.5)*2.4); outgoingLight=mix(outgoingLight,vec3(.72,.88,1.)*(.55+.45*sl+.25*uSkyE),fo*.75); } if(uA<.99) al*=.7+.45*fr; diffuseColor.a=clamp(al,0.,1.); }
+          #include <opaque_fragment>`).replace(/EYE_Y/g, '1.665');
+  };
+  const nvMat = (p, sp) => (Crowd.nv ||= {})[(sp ? 'h' : '') + p] ||= G.lam({ map: G.NV.A[p], normalMap: G.NV.N[p] || null, vertexColors: false, transparent: !!sp }, 'nv' + (G.NV.N[p] ? 1 : 0) + (G.tier ? 'm' : '') + (sp ? 'h' : ''), s => {
     inject(s); look(s); s.uniforms.uHM = HM; s.uniforms.uHC = HC; s.uniforms.uHG = HG; s.uniforms.uHK = HK; s.fragmentShader = '#define NV\nuniform vec3 uHM; uniform vec4 uHC; uniform vec2 uHG; uniform vec3 uHK;\n' + s.fragmentShader.replace('#include <map_fragment>', NEAR + `\n float nvM=max(vX.x,0.),gE=0.; vec3 o0=diffuseColor.rgb; if(vT.a<-.5) diffuseColor.rgb=mix(o0,vec3(dot(o0,vec3(.42,.42,.16)))*1.75,.8)*vT.rgb; else if(vT.a>.75) diffuseColor.rgb=diffuseColor.r*1.39*mix(vT.rgb,vec3(.86,.62,.24),diffuseColor.g); else if(vT.a>.25) diffuseColor.rgb*=vT.rgb;
  if(vT.r<0.){ /* hiệp sĩ: thép và vải đổi theo bộ giáp đang mặc */ vec3 q=diffuseColor.rgb; float gd=smoothstep(.10,.28,q.r-q.b),bl=smoothstep(.02,.14,q.b-q.r)*uHC.a,wt=smoothstep(.35,.5,nvM); float wh=smoothstep(.2,.42,min(q.r,min(q.g,q.b)))*(1.-gd); diffuseColor.rgb=mix(mix(q*mix(vec3(1.),uHK,wh),q.b*1.7*uHC.rgb,bl),q*mix(uHM,vec3(1.),gd),wt);
   if(uHG.x>-1.){ /* vàng ròng: thép hoá vàng, vải xanh hoá trắng, mép vàng rực sáng khi dâng lên */ float k=smoothstep(.03,-.03,vO.y-uHG.x),lm=dot(q,vec3(.34)),b2=smoothstep(.02,.14,q.b-q.r); vec3 g=mix(mix(q,q.b*1.7*vec3(${HQ.slice(3, 6).map(x => x.toFixed(2))}),b2),mix(lm*vec3(${HQ.slice(0, 3).map(x => x.toFixed(2))}),q*vec3(1.25,1.1,.8),gd*.5),wt); diffuseColor.rgb=mix(diffuseColor.rgb,g,k); gE=uHG.y*exp(-abs(vO.y-uHG.x)*13.)+k*uHG.y*.12; } }
@@ -300,7 +319,7 @@ ${MAU}`).replace('#include <opaque_fragment>', `
 #endif
 #ifdef MAU
  { /* dòng máu gồ lên khỏi mặt vải */ vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition),r1=cross(sY,normal),r2=cross(normal,sX); float fD=dot(sX,r1); vec3 g=sign(fD)*(dFdx(mB)*r1+dFdy(mB)*r2); if(mB>.01) normal=normalize(abs(fD)*normal-g*.004); nvM*=1.-mB; }
-#endif`); if (G.tier) { s.vertexShader = '#define MAU\n' + s.vertexShader; s.fragmentShader = '#define MAU\n' + s.fragmentShader; } });
+#endif`); if (sp) hon(s); if (G.tier) { s.vertexShader = '#define MAU\n' + s.vertexShader; s.fragmentShader = '#define MAU\n' + s.fragmentShader; } });
   const KC = [[.10, .19, .52], [.52, .07, .07], [.12, .32, .15], [.50, .36, .08]], HIDE = [[.86, .83, .78], [.34, .19, .11], [.13, .115, .11], [.52, .29, .15]];
   G.Crowd = class { // một loại nhân vật = một lệnh vẽ
     constructor(scene, kind, cap) {
@@ -328,7 +347,7 @@ ${MAU}`).replace('#include <opaque_fragment>', `
   /* bóng mờ xanh của hiệp sĩ: viền sáng, tan dần thành bụi sáng (flash = độ đậm, d = mức tan) */
   G.Ghosts = class extends G.Crowd {
     constructor(scene, kind, cap, big) {
-      super(scene, kind, cap); this.hero = false; const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: G.U.time },
+      super(scene, kind, cap); this.hero = false; if (big && G.NV && G.NV.h[kind]) { const m = nvMat(G.NV.h[kind].p, 1); for (const l of this.L) { l.o.material = m; l.o.castShadow = l.o.receiveShadow = false; l.o.renderOrder = 3; } return; } const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: G.U.time },
         vertexShader: `#include <common>\nvarying vec3 gN,gV,gO; varying float gA;\nvoid main(){\n#include <uv_vertex>\n vec4 mv=modelViewMatrix*vec4(transformed,1.); gN=normalMatrix*oN; gV=-mv.xyz; gO=vO; gA=iB.x; if(iC.w<0.) gA=0.; gl_Position=projectionMatrix*mv; }`,
         fragmentShader: `varying vec3 gN,gV,gO; varying float gA; ${DIS} void main(){ if(gA<=.01) discard; float n=hsh(gO)*.7+hsh(gO*.45)*.3; if(n>gA*1.5+.12) discard; float f=1.-abs(dot(normalize(gN),normalize(gV))); f*=f; float e=1.-smoothstep(0.,.16,gA*1.5+.12-n); vec3 c=mix(vec3(.10,.26,.72),vec3(.72,.9,1.),clamp(f*1.25+e*.8,0.,1.)); gl_FragColor=vec4(c,min(1.,gA*(.38+.85*f)+e*.35*gA)); }` });
       if (big) { /* linh hồn khổng lồ bằng nước: vẫn thấy rõ mặt nạ, giáp và nếp áo */ const T = G.NV && G.NV.h[kind] ? G.NV.A[G.NV.h[kind].p] : G.tex.atlas; m.map = T; Object.assign(m.uniforms, { map: { value: T }, mapTransform: { value: new THREE.Matrix3() }, uSun: G.U.sunDir }); m.vertexShader = m.vertexShader.replace('#include <common>', '#include <common>\n#include <uv_pars_vertex>\nvarying vec3 gW;').replace('gA=iB.x;', 'gA=iB.x; gW=oN;');
